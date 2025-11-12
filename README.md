@@ -101,6 +101,56 @@ This seemed suspicious; however, there was only one occurrence of this label typ
 
 To check for unknown extended label indicators, it requires recapturing network traffic with full packet capture enabled (`snaplen=0` or `snaplen=65535`) so Wireshark can parse the DNS layer and display whether the QNAME field contains malformed label encoding.
 
-## Things I Overlooked
+## Additional Information
+### UUID-like Domain Queries
+
+During the analysis of the provided data, a significant number of DNS queries to domains with a UUID-like format were observed. These invalid queries, such as those to `f82f1060-58b7-45b2-b075-06287004d60c.com` and `3b2d589e-bc35-4928-af8c-58eb6f6cd052.com` were directed to Columbia's DNS servers.
+
+Further investigation revealed that Columbia's DNS servers are accessible from outside the university's network. This finding means that external entities can directly query Columbia's DNS infrastructure. The combination of UUID-like domain queries and the external accessibility of the DNS servers could be an indicator of DNS tunneling or other exfiltration techniques, where data is encoded into the domain names themselves. However, this was done between only two entities, therefore it was solely for unknown network maintenance done by Colubia CUIT.
+
+### Outgoing Destination IP Analysis
+
+To understand the destinations of outgoing traffic, an analysis was performed on the `ip_dst` column, excluding internal IP ranges. The top 5 most frequent IP addresses are listed explicitly, while the remaining IPs are aggregated into /16 subnets to provide a broader overview.
+
+The following list shows the top 5 outgoing IP addresses, followed by the most frequent /16 subnets for the rest of the traffic:
+
+```
+113278 8.8.8.8
+2429 8.8.4.4
+510 1.1.1.1
+180 172.26.38.1
+90 208.67.220.220
+68 208.83.*.*
+58 208.67.*.*
+53 114.114.*.*
+42 205.251.*.*
+41 10.0.*.*
+36 211.115.*.*
+34 162.253.*.*
+21 80.82.*.*
+15 185.46.*.*
+12 156.145.*.*
+10 172.18.*.*
+9 54.203.*.*
+9 140.163.*.*
+8 192.168.*.*
+6 10.115.*.*
+6 1.0.*.*
+4 44.228.*.*
+3 45.227.*.*
+2 94.74.*.*
+2 43.225.*.*
+2 100.20.*.*
+1 194.26.*.*
+1 180.76.*.*
+1 100.64.*.*
+```
+
+**Observations:**
+*   The vast majority of outgoing traffic is directed to Google's DNS servers (`8.8.8.8` and `8.8.4.4`).
+*   Cloudflare's DNS server (`1.1.1.1`) is also a frequent destination.
+*   The aggregated subnets provide a high-level view of the other services being accessed, which can be useful for identifying broader patterns of external communication.
+
+### Things I Overlooked
 
 Initially, I thought that DNS exfiltration could only be accomplished by querying malicious DNS servers rather than normal or legitimate recursive resolvers (such as Google DNS or Cloudflare 1.1.1.1). However, unknown subdomain queries on public and benign resolvers will eventually contact the attacker's authoritative nameserver, which is maintained by the attacker. Therefore, it is worth looking into all DNS queries, regardless of the resolver used.
