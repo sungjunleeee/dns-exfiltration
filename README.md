@@ -154,3 +154,31 @@ The following list shows the top 5 outgoing IP addresses, followed by the most f
 ### Things I Overlooked
 
 Initially, I thought that DNS exfiltration could only be accomplished by querying malicious DNS servers rather than normal or legitimate recursive resolvers (such as Google DNS or Cloudflare 1.1.1.1). However, unknown subdomain queries on public and benign resolvers will eventually contact the attacker's authoritative nameserver, which is maintained by the attacker. Therefore, it is worth looking into all DNS queries, regardless of the resolver used.
+
+### Update on November 24, 2025
+- Read the paper "Monitoring Enterprise DNS Queries for Detecting Data Exfiltration from Internal Hosts" (https://www2.ee.unsw.edu.au/~vijay/pubs/jrnl/20TNSMexfil.pdf)
+  - The authors used machine learning algorithm that is lightweight and can be deployed in real-time.
+    - Mentioned that the code was available to the public, but the website is down.
+  - They have used Majestic dataset to build a whitelist, complemented by additional domains that were commonly used within their organizations. (such as anti-virus software they were using)
+    - They trusted this dataset because 
+
+  - They also used shannon entropy for filtering out malicious domains.
+  - They addressed the same issue such as inaddr-arpa queries, which are used for reverse DNS lookups (for mail servers).
+
+- Read the blog post "Using the power of Cloudflare’s global network to detect malicious domains using machine learning" from Cloudflare (https://blog.cloudflare.com/threat-detection-machine-learning-models/)
+  - The blog post also mentioned about using machine learning models to detect malicious domains.
+  - Most of the DNS exfiltration uses 
+  - Described the usecases of this such as UUID (which we also discovered)
+    ```
+    Queries like this are often used by security and monitoring applications and network appliances to check in.
+    ```
+    - Admitted that there are benign usecases of UUID-like domains, making it difficult to classify them as malicious or benign.
+    - They paired with human element on top of their ML model to delivery protection.
+  - Mentioned that responses to these queries can utilize TXT records to deliver the data back to the requester.
+
+#### Next Steps
+- Explore machine learning techniques, including the ones mentioned in the paper or similar.
+- Filter out known benign domains using public datasets such as Majestic, paired with some human review
+  - for Columbia, perhaps CUIT can provide a list of known benign domains used within the university network.
+  - Majestic top 100 dataset doesn't include legitimate domains such as columbia.edu or any educational service, so it is necessary to complement with additional known benign domains.
+  - From there, it would be possible to build a whitelist for training or filtering, or maybe it's easier for a human to review the remaining unknown domains.
